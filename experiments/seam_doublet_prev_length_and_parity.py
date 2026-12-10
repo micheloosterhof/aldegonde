@@ -40,6 +40,8 @@ sys.path.insert(0, str(ROOT / "experiments"))
 
 import lp_corpus  # noqa: E402
 
+from aldegonde.stats import rate_uniformity  # noqa: E402
+
 LENGTH_CAP = 9
 ALPHA = 0.05
 SEED = 3301
@@ -58,16 +60,8 @@ def within_pairs(words: list[list[int]]) -> list[tuple[int, int, bool]]:
 
 
 def chi2_stat(table: dict[int, tuple[int, int]]) -> float:
-    """Pearson chi-square of hits against opportunities, one rate for all cells."""
-    hits = sum(h for h, _ in table.values())
-    total = sum(n for _, n in table.values())
-    rate = hits / total
-    return sum(
-        (h - n * rate) ** 2 / (n * rate)
-        + ((n - h) - n * (1 - rate)) ** 2 / (n * (1 - rate))
-        for h, n in table.values()
-        if n
-    )
+    """Chi-square of hits against opportunities, one rate for all cells."""
+    return rate_uniformity({k: (n, h) for k, (h, n) in table.items()}).chi2
 
 
 def tabulate(keys: list[int], flags: list[bool]) -> dict[int, tuple[int, int]]:
